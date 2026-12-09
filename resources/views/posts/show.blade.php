@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title',$post->title)
+@section('content')<article class="article"><a href="{{ route('posts.index') }}">← Volver a noticias</a><p class="eyebrow">{{ $post->category?->name ?: 'Institucional' }} · {{ $post->published_at?->format('d/m/Y') }}</p><h1>{{ $post->title }}</h1><p class="lead">{{ $post->excerpt }}</p>@if($post->image_path)<img class="article-image" src="{{ Storage::url($post->image_path) }}" alt="">@endif<div class="prose">{!! nl2br(e($post->body)) !!}</div><p class="meta">{{ $post->campus?->name }} @if($post->program)· {{ $post->program->name }}@endif · {{ $post->author?->name }}</p></article>@endsection

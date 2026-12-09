@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Acceso institucional')
+@section('content')<section class="login-box"><p class="eyebrow">PANEL EDITORIAL</p><h1>Acceso institucional</h1><p>Ingresa para gestionar noticias, agenda y catálogos.</p><form method="post" action="{{ route('login.store') }}">@csrf<label>Correo electrónico<input type="email" name="email" required autofocus autocomplete="username" value="{{ old('email') }}"></label>@error('email')<small class="error">{{ $message }}</small>@enderror<label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label><label class="check"><input type="checkbox" name="remember"> Mantener sesión</label><button>Entrar</button></form></section>@endsection

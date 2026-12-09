@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Nosotros')
+@section('content')<section class="page-title"><p class="eyebrow">{{ config('app.institution_short') }}</p><h1>Quiénes somos</h1><p>{{ config('app.institution_description') }}</p></section><section class="about-grid"><article><p class="eyebrow">NUESTRA HISTORIA</p><h2>Una universidad junto a su comunidad</h2><p>{{ config('app.institution_history') }}</p><p><strong>Dirección:</strong> {{ config('app.institution_address') }}</p></article><div class="about-values"><article><p class="eyebrow">PROPÓSITO</p><h2>Misión</h2><p>{{ config('app.institution_mission') }}</p></article><article><p class="eyebrow">HORIZONTE</p><h2>Visión</h2><p>{{ config('app.institution_vision') }}</p></article></div></section>@endsection
