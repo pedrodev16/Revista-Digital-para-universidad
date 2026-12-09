@@ -1,66 +1,51 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Revista universitaria
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este repositorio conserva el sistema PHP original y contiene una nueva aplicación Laravel 12 en `laravel/`. La nueva versión usa identidad institucional configurable y ofrece portada de noticias, búsqueda y filtros, panel administrativo, editor con borradores/publicación/archivo, categorías, sedes, programas, agenda de eventos, formulario de contacto y bandeja de mensajes. Laravel 12 funciona con PHP 8.2 o superior.
 
-## About Laravel
+## Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2+ con extensiones PDO MySQL o SQLite, fileinfo, mbstring y OpenSSL.
+- Composer 2.
+- MySQL/MariaDB en producción. SQLite queda configurado para desarrollo local.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Instalación local
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Desde PowerShell:
 
-## Learning Laravel
+```powershell
+cd laravel
+Copy-Item .env.example .env
+composer install
+php artisan key:generate
+New-Item -ItemType File -Force database/database.sqlite
+php artisan migrate
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Edita `laravel/.env` y define `INSTITUTION_NAME`, `INSTITUTION_SHORT`, `INSTITUTION_DESCRIPTION`, `INSTITUTION_ADDRESS`, `INSTITUTION_HISTORY`, `INSTITUTION_MISSION`, `INSTITUTION_VISION`, y las credenciales administrativas `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (mínimo 12 caracteres). Luego:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```powershell
+php artisan db:seed
+php artisan storage:link
+php artisan serve
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Abre `http://127.0.0.1:8000`. El acceso editorial está en `/acceso`. Para enviar los formularios de contacto a una dirección, configura `CONTACT_TO` y el transporte `MAIL_*` del proveedor de correo. Aunque el correo no esté configurado, los mensajes quedan guardados para que el equipo los revise en Administración → Mensajes.
 
-## Laravel Sponsors
+## Migrar contenido desde el PHP original
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. Exporta una copia de respaldo de la base antigua e importa `infosucre_db.sql` en una instancia de MySQL/MariaDB accesible.
+2. Configura en `laravel/.env` la base nueva con `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`.
+3. Configura `LEGACY_DB_HOST`, `LEGACY_DB_PORT`, `LEGACY_DB_DATABASE`, `LEGACY_DB_USERNAME` y `LEGACY_DB_PASSWORD` para la base origen. Configura primero la cuenta administrativa y corre `php artisan db:seed`.
+4. Ejecuta `php artisan migrate` y `php artisan storage:link`.
+5. Ejecuta `php artisan revista:import-legacy`. El importador traslada noticias, estado, fecha, categorías, aldeas/sedes, PNF/programas e imágenes locales. Si los archivos antiguos están en otra ruta, indica `php artisan revista:import-legacy --images="C:\ruta\al\sitio\public\img"`.
+6. Revisa algunas noticias e imágenes en la web nueva. El contenido HTML antiguo se muestra escapado por seguridad; enlaces a imágenes hospedadas en terceros deben comprobarse y, si se desea, reemplazarse por imágenes cargadas localmente.
 
-### Premium Partners
+El importador requiere que las dos conexiones sean accesibles al mismo tiempo. Mantén el sitio anterior y su respaldo disponibles hasta revisar el contenido importado. Las tablas de Laravel tienen nombres nuevos, así que la base de destino debe estar vacía o ser una base dedicada a la aplicación migrada.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Despliegue
 
-## Contributing
+Apunta el document root del servidor a `laravel/public`, define todas las variables del `.env` en el entorno de producción, usa `APP_ENV=production` y `APP_DEBUG=false`, configura HTTPS, correo, base de datos y permisos de escritura para `storage/` y `bootstrap/cache/`. No publiques `.env` ni la carpeta `vendor/` como raíz web.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Seguridad pendiente del sistema legado
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+La aplicación PHP antigua contiene credenciales de acceso y base de datos incrustadas en su archivo de configuración. Rótalas en el proveedor de base de datos y reemplázalas por variables de entorno antes de volver a publicar ese sistema. La nueva aplicación no reutiliza esas credenciales y no las incluye en su configuración.
